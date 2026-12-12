@@ -709,7 +709,7 @@ export const useTMDB = () => {
           }
         });
 
-        const resolvedList = await fetchMetadataForIds(downloadAvailableIds, allFetchedSoFar);
+        const resolvedList = await fetchMetadataForIds(downloadAvailableIds.slice(0, 20), allFetchedSoFar);
 
         // Inject the download links for the local movies that were just fetched
         localMovies.forEach(m => {

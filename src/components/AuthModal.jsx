@@ -81,9 +81,10 @@ const getAvailableTMDBPosters = () => {
 
   const add = (title, img) => {
     if (!img || typeof img !== 'string') return;
-    const fullUrl = img.startsWith('http')
+    const rawUrl = img.startsWith('http')
       ? img
-      : `https://image.tmdb.org/t/p/w500${img}`;
+      : `https://image.tmdb.org/t/p/w185${img}`;
+    const fullUrl = rawUrl.replace('/t/p/w500/', '/t/p/w185/');
     if (!seen.has(fullUrl)) {
       seen.add(fullUrl);
       pool.push({ title: title || 'Movie', img: fullUrl });
