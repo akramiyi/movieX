@@ -21,7 +21,45 @@ import {
   isQuietHoursIST,
 } from '../_lib/scheduledCampaignService.js';
 import { isServerSideAdmin } from '../_lib/campaignService.js';
+import { getSupabaseServerClient } from '../_lib/supabaseServer.js';
 import { sendJson, parseJsonBody } from '../_lib/requestUtils.js';
+
+const RETENTION_DAYS = 30;
+const PRUNE_INTERVAL_MS = 6 * 60 * 60 * 1000; // Run at most once every 6 hours per warm instance
+let lastPruneAt = 0;
+
+/**
+ * Permanently deletes notification records older than 30 days to keep DB lean.
+ * Never touches pending/scheduled/processing records.
+ */
+async function pruneOldNotificationRecords(customSupabase = null) {
+  const now = Date.now();
+  if (now - lastPruneAt < PRUNE_INTERVAL_MS) return;
+
+  const supabase = getSupabaseServerClient(customSupabase);
+  if (!supabase || typeof supabase.from !== 'function') return;
+
+  const cutoffIso = new Date(now - RETENTION_DAYS * 24 * 60 * 60 * 1000).toISOString();
+  lastPruneAt = now;
+
+  try {
+    await supabase.from('user_notifications').delete().lt('created_at', cutoffIso);
+  } catch {}
+  try {
+    await supabase
+      .from('notification_deliveries')
+      .delete()
+      .lt('created_at', cutoffIso)
+      .in('delivery_status', ['sent', 'delivered', 'failed', 'cancelled', 'skipped']);
+  } catch {}
+  try {
+    await supabase
+      .from('notification_campaigns')
+      .delete()
+      .lt('created_at', cutoffIso)
+      .in('status', ['completed', 'failed', 'cancelled']);
+  } catch {}
+}
 
 /**
  * Constant-time string comparison to prevent timing side-channel attacks.
@@ -362,6 +400,11 @@ export default async function handler(req, res, customDependencies = {}) {
       customSupabase,
       customMessaging,
     });
+
+    // Non-blocking 30-day DB retention cleanup (runs at most once every 6 hours)
+    if (!customSupabase) {
+      pruneOldNotificationRecords().catch(() => {});
+    }
 
     if (promotionError) {
       return sendJson(res, 500, {

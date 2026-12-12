@@ -14,6 +14,7 @@ import {
   RefreshCw,
   CalendarDays,
   RotateCcw,
+  Trash2,
 } from 'lucide-react';
 import { supabase } from '../data/supabaseClient';
 import NotificationPreferences from './NotificationPreferences';
@@ -79,6 +80,7 @@ export default function NotificationCenter({
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [markingAll, setMarkingAll] = useState(false);
+  const [clearingAll, setClearingAll] = useState(false);
 
   // Daily organization & interactive calendar filter
   const [dateFilter, setDateFilter] = useState('all'); // 'all' | 'today' | 'yesterday' | 'calendar'
@@ -202,6 +204,35 @@ export default function NotificationCenter({
       console.warn('Failed to mark all read:', err.message);
     } finally {
       setMarkingAll(false);
+    }
+  };
+
+  const handleClearAll = async () => {
+    if (notifications.length === 0 || clearingAll) return;
+    if (!window.confirm('Clear all notifications from your inbox?')) return;
+    try {
+      setClearingAll(true);
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
+
+      const res = await fetch('/api/notifications/user', {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({ clear_all: true }),
+      });
+
+      if (!res.ok) return;
+
+      setNotifications([]);
+      setUnreadCount(0);
+      onUnreadCountChange?.(0);
+    } catch (err) {
+      console.warn('Failed to clear notifications:', err.message);
+    } finally {
+      setClearingAll(false);
     }
   };
 
@@ -366,16 +397,29 @@ export default function NotificationCenter({
                       </span>
                     )}
                   </span>
-                  {unreadCount > 0 && (
-                    <button
-                      onClick={handleMarkAllRead}
-                      disabled={markingAll}
-                      className="text-[#E50914] hover:underline flex items-center gap-1 font-semibold disabled:opacity-50 text-xs"
-                    >
-                      <CheckCheck className="w-3.5 h-3.5" />
-                      {markingAll ? 'Marking...' : 'Mark all as read'}
-                    </button>
-                  )}
+                  <div className="flex items-center gap-3">
+                    {unreadCount > 0 && (
+                      <button
+                        onClick={handleMarkAllRead}
+                        disabled={markingAll || clearingAll}
+                        className="text-[#E50914] hover:underline flex items-center gap-1 font-semibold disabled:opacity-50 text-xs cursor-pointer"
+                      >
+                        <CheckCheck className="w-3.5 h-3.5" />
+                        {markingAll ? 'Marking...' : 'Mark all as read'}
+                      </button>
+                    )}
+                    {notifications.length > 0 && (
+                      <button
+                        onClick={handleClearAll}
+                        disabled={clearingAll || markingAll}
+                        className="text-gray-400 hover:text-rose-400 flex items-center gap-1 font-semibold disabled:opacity-50 text-xs transition cursor-pointer"
+                        title="Clear all notifications"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        {clearingAll ? 'Clearing...' : 'Clear All'}
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 {/* Day Filters & Interactive Calendar Picker */}

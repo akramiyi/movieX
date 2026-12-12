@@ -177,12 +177,34 @@ export default async function handler(req, res, customSupabase = null) {
     }
   }
 
-  // 3. Handle PATCH: Mark as read / Mark all as read
+  // 3. Handle PATCH: Mark as read / Mark all as read / Clear all
   if (method === 'PATCH') {
     const body = (await parseJsonBody(req)) || {};
-    const { notification_id, mark_all = false } = body;
+    const { notification_id, mark_all = false, clear_all = false } = body;
 
     try {
+      if (clear_all) {
+        const { error: deleteErr } = await supabase
+          .from('user_notifications')
+          .delete()
+          .eq('user_id', user.id);
+
+        if (deleteErr) {
+          // Fallback to soft-delete if RLS/mock restricts hard delete
+          const { error: softErr } = await supabase
+            .from('user_notifications')
+            .update({ is_deleted: true, is_read: true, read_at: new Date().toISOString() })
+            .eq('user_id', user.id);
+
+          if (softErr) {
+            console.error('[UserNotifications API] Error clearing notifications:', softErr.message);
+            return sendJson(res, 500, { error: 'Failed to clear notifications.' });
+          }
+        }
+
+        return sendJson(res, 200, { success: true, message: 'All notifications cleared.' });
+      }
+
       if (mark_all) {
         const { error } = await supabase
           .from('user_notifications')
