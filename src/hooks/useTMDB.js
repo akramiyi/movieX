@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { supabase } from '../data/supabaseClient';
 import staticDownloadLinks from '../data/downloadLinks';
 import { movies as localMovies } from '../data/movies';
@@ -521,11 +521,38 @@ export const fetchTrendingPakTurkishDramas = async () => {
   }
 };
 
+const injectLocalDownloadLinks = (items) => {
+  localMovies.forEach(m => {
+    const hasLocalLink = !!(m.download480p || m.download720p || m.download1080p || m.seasons);
+    if (hasLocalLink) {
+      const mType = m.mediaType || (m.seasons && m.seasons.length > 0 ? 'tv' : null) || getMediaTypeFromId(m.id);
+      const fetchedItem = items.find(r => String(r.id) === String(m.id) && (!mType || r.mediaType === mType));
+      if (fetchedItem) {
+        fetchedItem.download480p = m.download480p || fetchedItem.download480p;
+        fetchedItem.download720p = m.download720p || fetchedItem.download720p;
+        fetchedItem.download1080p = m.download1080p || fetchedItem.download1080p;
+        fetchedItem.seasons = m.seasons || fetchedItem.seasons;
+        if (mType) {
+          fetchedItem.mediaType = mType;
+        }
+      }
+    }
+  });
+  return items;
+};
+
+const INITIAL_DOWNLOAD_BATCH = 20;
+const LOAD_MORE_DOWNLOAD_BATCH = 24;
+
 export const useTMDB = () => {
   const initial = getInitialTMDBData();
   const [data, setData] = useState(initial.data);
   const [isLoading, setIsLoading] = useState(initial.isLoading);
   const [error, setError] = useState(null);
+  const [isLoadingMoreDownloads, setIsLoadingMoreDownloads] = useState(false);
+  const [hasMoreDownloads, setHasMoreDownloads] = useState(false);
+  const downloadIdsRef = useRef([]);
+  const fetchedDownloadCountRef = useRef(0);
 
   useEffect(() => {
     let active = true;
@@ -709,25 +736,16 @@ export const useTMDB = () => {
           }
         });
 
-        const resolvedList = await fetchMetadataForIds(downloadAvailableIds.slice(0, 20), allFetchedSoFar);
+        downloadIdsRef.current = downloadAvailableIds;
+        const initialIds = downloadAvailableIds.slice(0, INITIAL_DOWNLOAD_BATCH);
+        fetchedDownloadCountRef.current = initialIds.length;
+        if (active) {
+          setHasMoreDownloads(downloadAvailableIds.length > initialIds.length);
+        }
 
-        // Inject the download links for the local movies that were just fetched
-        localMovies.forEach(m => {
-          const hasLocalLink = !!(m.download480p || m.download720p || m.download1080p || m.seasons);
-          if (hasLocalLink) {
-            const mType = m.mediaType || (m.seasons && m.seasons.length > 0 ? 'tv' : null) || getMediaTypeFromId(m.id);
-            const fetchedItem = resolvedList.find(r => String(r.id) === String(m.id) && (!mType || r.mediaType === mType));
-            if (fetchedItem) {
-              fetchedItem.download480p = m.download480p || fetchedItem.download480p;
-              fetchedItem.download720p = m.download720p || fetchedItem.download720p;
-              fetchedItem.download1080p = m.download1080p || fetchedItem.download1080p;
-              fetchedItem.seasons = m.seasons || fetchedItem.seasons;
-              if (mType) {
-                fetchedItem.mediaType = mType;
-              }
-            }
-          }
-        });
+        const resolvedList = injectLocalDownloadLinks(
+          await fetchMetadataForIds(initialIds, allFetchedSoFar)
+        );
 
         // Deduplicate resolvedList by id
         const deduplicatedDownloads = [];
@@ -776,7 +794,36 @@ export const useTMDB = () => {
     };
   }, []);
 
-  return { ...data, isLoading, error };
+  const loadMoreDownloads = useCallback(async () => {
+    const allIds = downloadIdsRef.current;
+    const start = fetchedDownloadCountRef.current;
+    if (isLoadingMoreDownloads || start >= allIds.length) return;
+
+    const nextIds = allIds.slice(start, start + LOAD_MORE_DOWNLOAD_BATCH);
+    if (nextIds.length === 0) return;
+
+    setIsLoadingMoreDownloads(true);
+    try {
+      const nextItems = injectLocalDownloadLinks(await fetchMetadataForIds(nextIds, []));
+      fetchedDownloadCountRef.current = start + nextIds.length;
+      setHasMoreDownloads(fetchedDownloadCountRef.current < allIds.length);
+
+      if (nextItems.length > 0) {
+        setData(prev => {
+          const existingIds = new Set((prev.downloadAvailable || []).map(m => String(m.id)));
+          const uniqueNext = nextItems.filter(m => !existingIds.has(String(m.id)));
+          return {
+            ...prev,
+            downloadAvailable: [...(prev.downloadAvailable || []), ...uniqueNext]
+          };
+        });
+      }
+    } finally {
+      setIsLoadingMoreDownloads(false);
+    }
+  }, [isLoadingMoreDownloads]);
+
+  return { ...data, isLoading, error, loadMoreDownloads, hasMoreDownloads, isLoadingMoreDownloads };
 };
 
 // Search Helper with debugging logs

@@ -225,47 +225,47 @@ export default function TodayReleasesView({ onRequireAuth }) {
         {/* Time Horizon Pills & Keyword Search */}
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           {/* Time Horizon Switcher */}
-          <div className="flex items-center gap-1.5 bg-[#141414] border border-white/10 rounded-2xl p-1 w-fit overflow-x-auto">
+          <div className="grid grid-cols-2 sm:inline-flex items-center gap-1.5 bg-[#141414] border border-white/10 rounded-2xl p-1 w-full sm:w-fit">
             <button
               type="button"
               onClick={() => setTimeFilter('today')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+              className={`px-2.5 sm:px-3.5 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
                 timeFilter === 'today'
                   ? 'bg-rose-600 text-white shadow-lg shadow-rose-600/30'
                   : 'text-gray-400 hover:text-white'
               }`}
             >
-              <Flame className="w-3.5 h-3.5 fill-current" />
+              <Flame className="w-3.5 h-3.5 fill-current shrink-0" />
               <span>Today's Releases ({todayCount})</span>
             </button>
             <button
               type="button"
               onClick={() => setTimeFilter('tomorrow')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shrink-0 ${
+              className={`px-2.5 sm:px-3.5 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
                 timeFilter === 'tomorrow'
                   ? 'bg-rose-600 text-white shadow-lg shadow-rose-600/30'
                   : 'text-gray-400 hover:text-white'
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5" />
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
               <span>Tomorrow's Releases ({tomorrowCount})</span>
             </button>
             <button
               type="button"
               onClick={() => setTimeFilter('week')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+              className={`px-2.5 sm:px-3.5 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
                 timeFilter === 'week'
                   ? 'bg-rose-600 text-white shadow-lg shadow-rose-600/30'
                   : 'text-gray-400 hover:text-white'
               }`}
             >
-              <Clock className="w-3.5 h-3.5" />
+              <Clock className="w-3.5 h-3.5 shrink-0" />
               <span>This Week ({thisWeekCount})</span>
             </button>
             <button
               type="button"
               onClick={() => setTimeFilter('all')}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+              className={`px-2.5 sm:px-3.5 py-2 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center whitespace-nowrap cursor-pointer ${
                 timeFilter === 'all'
                   ? 'bg-rose-600 text-white shadow-lg shadow-rose-600/30'
                   : 'text-gray-400 hover:text-white'

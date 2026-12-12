@@ -537,6 +537,17 @@ const MovieDetailsModal = ({ movie, isOpen, isLoading = false, onClose, myList =
                     >
                       <ThumbsUp className={`w-4 h-4 ${isLiked ? 'text-red-500 fill-current' : ''}`} />
                     </button>
+                    <ShareButton
+                      movieId={movie.id}
+                      movieTitle={movie.title}
+                      mediaType={resolvedMediaType}
+                      movie={{
+                        ...movie,
+                        mediaType: resolvedMediaType || movie.mediaType || null,
+                        media_type: resolvedMediaType || movie.media_type || null
+                      }}
+                      className="flex items-center gap-2 h-10 px-4 border border-white/20 bg-black/40 hover:bg-white/20 hover:border-white rounded-full text-white text-sm font-semibold backdrop-blur-md transition cursor-pointer"
+                    />
                   </div>
                 </div>
               </div>
@@ -556,7 +567,9 @@ const MovieDetailsModal = ({ movie, isOpen, isLoading = false, onClose, myList =
                       {movie.quality}
                     </span>
                     {details.runtime && (
-                      <span className="text-gray-400">{details.runtime}</span>
+                      <span className="text-gray-400">
+                        {/^\d+$/.test(String(details.runtime).trim()) ? `${details.runtime}m` : details.runtime}
+                      </span>
                     )}
                   </div>
                 </div>
@@ -579,7 +592,7 @@ const MovieDetailsModal = ({ movie, isOpen, isLoading = false, onClose, myList =
                       <button
                         type="button"
                         onClick={() => setIsTrailerOpen(true)}
-                        className="flex-1 flex items-center justify-center gap-2 bg-white/15 hover:bg-white/25 active:scale-[0.99] text-white py-2 px-3 rounded-lg font-semibold text-xs border border-white/10 transition cursor-pointer"
+                        className="flex-1 flex items-center justify-center gap-2 bg-white/15 hover:bg-white/25 active:scale-[0.99] text-white py-2.5 px-3 rounded-lg font-semibold text-xs border border-white/10 transition cursor-pointer"
                       >
                         <Play className="w-3.5 h-3.5 fill-current" />
                         <span>Watch Trailer</span>
@@ -590,26 +603,40 @@ const MovieDetailsModal = ({ movie, isOpen, isLoading = false, onClose, myList =
                       href={`https://netmirror.gold/search?q=${encodeURIComponent(cleanTitle)}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 flex items-center justify-center gap-1.5 bg-[#E50914] hover:bg-[#b81d24] active:scale-[0.99] text-white py-2 px-3 rounded-lg font-semibold text-xs transition shadow-md cursor-pointer select-none text-center"
+                      className="flex-1 flex items-center justify-center gap-1.5 bg-[#E50914] hover:bg-[#b81d24] active:scale-[0.99] text-white py-2.5 px-3 rounded-lg font-semibold text-xs transition shadow-md cursor-pointer select-none text-center"
                     >
                       <Play className="w-3.5 h-3.5 fill-current" />
                       <span>Watch on NetMirror</span>
                     </a>
+                  </div>
 
+                  <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => onToggleMyList(movie)}
-                      className="flex items-center justify-center gap-1.5 px-3 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-white text-xs font-medium border border-white/10 transition cursor-pointer"
+                      className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-white text-xs font-medium border border-white/10 transition cursor-pointer"
                       title={isAddedToList ? 'Remove from My List' : 'Add to My List'}
                     >
                       {isAddedToList ? <Check className="w-4 h-4 text-green-400" /> : <Plus className="w-4 h-4" />}
                       <span>{isAddedToList ? 'Listed' : 'My List'}</span>
                     </button>
 
+                    <ShareButton
+                      movieId={movie.id}
+                      movieTitle={movie.title}
+                      mediaType={resolvedMediaType}
+                      movie={{
+                        ...movie,
+                        mediaType: resolvedMediaType || movie.mediaType || null,
+                        media_type: resolvedMediaType || movie.media_type || null
+                      }}
+                      className="flex items-center justify-center gap-1.5 px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-white text-xs font-medium border border-white/10 transition cursor-pointer"
+                    />
+
                     <button
                       type="button"
                       onClick={() => setIsLiked(!isLiked)}
-                      className="p-2 bg-white/10 hover:bg-white/20 rounded-lg text-white border border-white/10 transition cursor-pointer"
+                      className="p-2 px-3 bg-white/10 hover:bg-white/20 rounded-lg text-white border border-white/10 transition cursor-pointer"
                       title="I like this"
                     >
                       <ThumbsUp className={`w-4 h-4 ${isLiked ? 'text-red-500 fill-current' : ''}`} />
@@ -1051,7 +1078,7 @@ const MovieDetailsModal = ({ movie, isOpen, isLoading = false, onClose, myList =
                   })()}
                 </div>
 
-                <div className="flex items-center gap-8 mt-4 pb-6 border-b border-white/10">
+                <div className="flex items-center justify-between sm:justify-start flex-wrap gap-6 mt-4 pb-6 border-b border-white/10">
                   <ReportProblemButton
                     movieId={movie.id}
                     movieTitle={movie.title}

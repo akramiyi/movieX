@@ -547,7 +547,7 @@ const FeaturedCarousel = ({
           >
             {/* Movie Title */}
             <h1
-              className={`font-black text-white uppercase tracking-tight leading-[1.05] ${getTitleClass(currentMovie.title)} drop-shadow-[0_4px_16px_rgba(0,0,0,0.95)]`}
+              className={`font-black text-white uppercase tracking-tight leading-[1.05] pr-3 sm:pr-0 break-words ${getTitleClass(currentMovie.title)} drop-shadow-[0_4px_16px_rgba(0,0,0,0.95)]`}
             >
               {currentMovie.title}
             </h1>

@@ -98,7 +98,7 @@ export async function prewarmShareUrl(canonicalShareUrl, timeoutMs = 4000) {
   return promise;
 }
 
-const ShareButton = ({ movieTitle, movieId, mediaType, movie }) => {
+const ShareButton = ({ movieTitle, movieId, mediaType, movie, className = '' }) => {
   const [copied, setCopied] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
   const [isPreparing, setIsPreparing] = useState(false);
@@ -316,9 +316,9 @@ const ShareButton = ({ movieTitle, movieId, mediaType, movie }) => {
         onClick={handleToggleMenu}
         aria-expanded={showMenu}
         aria-haspopup="true"
-        className="flex items-center gap-2 text-gray-300
+        className={className || `flex items-center gap-2 text-gray-300
                    hover:text-[#E50914] text-sm font-medium
-                   transition group cursor-pointer"
+                   transition group cursor-pointer`}
         title="Share this title"
       >
         <Share2 className="w-[18px] h-[18px] flex-shrink-0

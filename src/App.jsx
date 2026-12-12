@@ -390,6 +390,11 @@ function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState('home');
   const [seeAllSection, setSeeAllSection] = useState(null);
+  const [seeAllVisibleCount, setSeeAllVisibleCount] = useState(24);
+  const openSeeAll = (title, movies, isDownloads = false) => {
+    setSeeAllVisibleCount(24);
+    setSeeAllSection({ title, movies, isDownloads });
+  };
   const [showAdmin, setShowAdmin] = useState(false);
   const [authPopupDismissed, setAuthPopupDismissed] = useState(() => {
     try {
@@ -507,7 +512,10 @@ function App() {
     downloadAvailable,
     pakTurkishDramas = [],
     isLoading: isTMDBLoading,
-    error: tmdbError
+    error: tmdbError,
+    loadMoreDownloads,
+    hasMoreDownloads,
+    isLoadingMoreDownloads
   } = useTMDB();
 
   // Handle URL deep-linking on initial load, refresh, and browser back/forward navigation
@@ -935,32 +943,64 @@ function App() {
 
       <main className="pb-20 min-h-screen">
         {!searchQuery ? (
-          seeAllSection ? (
-            <div className="pt-32 px-4 md:px-12">
-              <div className="flex items-center gap-4 mb-8">
-                <button
-                  onClick={() => setSeeAllSection(null)}
-                  className="bg-white/10 hover:bg-white/20 text-white transition text-xs md:text-sm font-bold px-4 py-2 rounded-full flex items-center gap-1.5 focus:outline-none"
-                >
-                  <span>←</span> Back to Home
-                </button>
-                <h2 className="text-xl md:text-3xl font-extrabold text-white flex items-center gap-2">
-                  {seeAllSection.title}
-                </h2>
+          seeAllSection ? (() => {
+            const activeSeeAllMovies = seeAllSection.isDownloads ? displayDownloadAvailable : seeAllSection.movies;
+            const visibleSeeAllMovies = activeSeeAllMovies.slice(0, seeAllVisibleCount);
+            const canLoadMore = seeAllVisibleCount < activeSeeAllMovies.length || (seeAllSection.isDownloads && hasMoreDownloads);
+
+            const handleLoadMoreSeeAll = async () => {
+              const nextCount = seeAllVisibleCount + 24;
+              setSeeAllVisibleCount(nextCount);
+              if (seeAllSection.isDownloads && hasMoreDownloads && nextCount > activeSeeAllMovies.length) {
+                await loadMoreDownloads();
+              }
+            };
+
+            return (
+              <div className="pt-32 px-4 md:px-12">
+                <div className="flex items-center gap-4 mb-8">
+                  <button
+                    onClick={() => setSeeAllSection(null)}
+                    className="bg-white/10 hover:bg-white/20 text-white transition text-xs md:text-sm font-bold px-4 py-2 rounded-full flex items-center gap-1.5 focus:outline-none"
+                  >
+                    <span>←</span> Back to Home
+                  </button>
+                  <h2 className="text-xl md:text-3xl font-extrabold text-white flex items-center gap-2">
+                    {seeAllSection.title}
+                  </h2>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
+                  {visibleSeeAllMovies.map((movie) => (
+                    <MovieCard
+                      key={movie.id}
+                      movie={movie}
+                      onClick={() => handleMovieSelect(movie)}
+                      myList={myList}
+                      onToggleMyList={toggleMyList}
+                    />
+                  ))}
+                </div>
+                {canLoadMore && (
+                  <div className="flex justify-center mt-10">
+                    <button
+                      onClick={handleLoadMoreSeeAll}
+                      disabled={isLoadingMoreDownloads}
+                      className="px-7 py-3 rounded-full bg-[#E50914] hover:bg-[#f6121d] disabled:opacity-60 text-white font-bold text-sm transition flex items-center gap-2 shadow-lg cursor-pointer"
+                    >
+                      {isLoadingMoreDownloads ? (
+                        <>
+                          <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                          <span>Loading more...</span>
+                        </>
+                      ) : (
+                        <span>Load More</span>
+                      )}
+                    </button>
+                  </div>
+                )}
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
-                {seeAllSection.movies.map((movie) => (
-                  <MovieCard
-                    key={movie.id}
-                    movie={movie}
-                    onClick={() => handleMovieSelect(movie)}
-                    myList={myList}
-                    onToggleMyList={toggleMyList}
-                  />
-                ))}
-              </div>
-            </div>
-          ) : activeTab === 'mylist' ? (
+            );
+          })() : activeTab === 'mylist' ? (
             <div className="pt-32 px-4 md:px-12 min-h-[70vh]">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-4 border-b border-white/10">
                 <div>
@@ -1115,7 +1155,7 @@ function App() {
                       isLoading={appLoading && displayDownloadAvailable.length === 0}
                       myList={myList}
                       onToggleMyList={toggleMyList}
-                      onSeeAll={(title, movies) => setSeeAllSection({ title, movies })}
+                      onSeeAll={(title, movies) => openSeeAll(title, movies, true)}
                     />
                   )
                 )}
@@ -1129,7 +1169,7 @@ function App() {
                     isLoading={appLoading}
                     myList={myList}
                     onToggleMyList={toggleMyList}
-                    onSeeAll={(title, list) => setSeeAllSection({ title, movies: list })}
+                    onSeeAll={(title, list) => openSeeAll(title, list)}
                   />
                 )}
 
@@ -1142,7 +1182,7 @@ function App() {
                     isLoading={appLoading}
                     myList={myList}
                     onToggleMyList={toggleMyList}
-                    onSeeAll={(title, list) => setSeeAllSection({ title, movies: list })}
+                    onSeeAll={(title, list) => openSeeAll(title, list)}
                   />
                 )}
 
@@ -1156,7 +1196,7 @@ function App() {
                     isLoading={appLoading}
                     myList={myList}
                     onToggleMyList={toggleMyList}
-                    onSeeAll={(title, list) => setSeeAllSection({ title, movies: list })}
+                    onSeeAll={(title, list) => openSeeAll(title, list)}
                   />
                 )}
 
@@ -1169,7 +1209,7 @@ function App() {
                     isLoading={false}
                     myList={myList}
                     onToggleMyList={toggleMyList}
-                    onSeeAll={(title, list) => setSeeAllSection({ title, movies: list })}
+                    onSeeAll={(title, list) => openSeeAll(title, list)}
                   />
                 )}
 
@@ -1182,7 +1222,7 @@ function App() {
                     isLoading={false}
                     myList={myList}
                     onToggleMyList={toggleMyList}
-                    onSeeAll={(title, list) => setSeeAllSection({ title, movies: list })}
+                    onSeeAll={(title, list) => openSeeAll(title, list)}
                   />
                 )}
 

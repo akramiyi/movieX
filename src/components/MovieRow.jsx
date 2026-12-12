@@ -62,14 +62,14 @@ const MovieRow = ({ title, movies, onMovieClick, isLoading, myList, onToggleMyLi
 
   return (
     <div ref={rowRef} className="movie-row-container space-y-1 md:space-y-2 mb-3 md:mb-5 overflow-visible">
-      <div className="flex items-center justify-between px-4 md:px-12">
-        <h2 className="whitespace-nowrap cursor-pointer text-sm font-semibold text-[#e5e5e5] transition duration-200 hover:text-white md:text-2xl">
+      <div className="flex items-center justify-between gap-3 px-4 md:px-12">
+        <h2 className="min-w-0 truncate cursor-pointer text-sm font-semibold text-[#e5e5e5] transition duration-200 hover:text-white md:text-2xl">
           {title}
         </h2>
         {!isLoading && movies && movies.length > 0 && onSeeAll && (
           <button 
             onClick={() => onSeeAll(title, movies)}
-            className="text-xs md:text-sm font-semibold text-gray-400 hover:text-[#E50914] transition duration-300 flex items-center gap-1 focus:outline-none"
+            className="shrink-0 whitespace-nowrap text-xs md:text-sm font-semibold text-gray-400 hover:text-[#E50914] transition duration-300 flex items-center gap-1 focus:outline-none"
           >
             See All <span className="text-[10px] md:text-xs">▸</span>
           </button>
