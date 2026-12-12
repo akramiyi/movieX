@@ -63,7 +63,7 @@ const ActorsRow = ({ title, actors, onActorSelect, onSeeAll, priority = false })
       </div>
 
       <div 
-        className="overflow-x-auto hide-scrollbar w-full relative md:-ml-2"
+        className="overflow-x-auto hide-scrollbar w-full relative md:-ml-2 min-h-[190px] md:min-h-[265px]"
         onTouchStart={() => setIsPaused(true)}
         onTouchEnd={() => setTimeout(() => setIsPaused(false), 3000)}
       >
@@ -76,19 +76,13 @@ const ActorsRow = ({ title, actors, onActorSelect, onSeeAll, priority = false })
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
         >
-          {!hasEnteredView ? (
-            Array.from({ length: 6 }).map((_, index) => (
-              <div key={index} className="flex-none w-[100px] md:w-[150px] aspect-[2/3] rounded-lg bg-[#222] animate-pulse" />
-            ))
-          ) : (
-            marqueeActors.map((actor, index) => (
-              <ActorMovieCard
-                key={`${actor.id}-${index}`}
-                actor={actor}
-                onActorClick={onActorSelect}
-              />
-            ))
-          )}
+          {marqueeActors.map((actor, index) => (
+            <ActorMovieCard
+              key={`${actor.id}-${index}`}
+              actor={actor}
+              onActorClick={onActorSelect}
+            />
+          ))}
         </div>
       </div>
     </div>

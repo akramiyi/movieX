@@ -817,9 +817,12 @@ function App() {
     if (displayFeatured && displayFeatured.length > 0) {
       const firstHero = displayFeatured[0];
       const isSmallViewport = typeof window !== 'undefined' && window.innerWidth < 768;
-      const backdropUrl = isSmallViewport
-        ? (firstHero.backdrop_path ? `https://image.tmdb.org/t/p/w780${firstHero.backdrop_path}` : firstHero.backdrop)
-        : (firstHero.backdrop_path ? `https://image.tmdb.org/t/p/w1280${firstHero.backdrop_path}` : firstHero.backdrop);
+      const rawBackdrop = firstHero.backdrop_path
+        ? `https://image.tmdb.org/t/p/${isSmallViewport ? 'w780' : 'w1280'}${firstHero.backdrop_path}`
+        : firstHero.backdrop;
+      const backdropUrl = (isSmallViewport && typeof rawBackdrop === 'string')
+        ? rawBackdrop.replace(/\/t\/p\/(original|w1280)\//, '/t/p/w780/')
+        : rawBackdrop;
 
       if (backdropUrl && !document.querySelector(`link[href="${backdropUrl}"]`)) {
         const link = document.createElement('link');
