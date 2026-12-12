@@ -44,19 +44,22 @@ const ImageWithFallback = ({
     ? getOptimizedImageUrl(rawSrc, { width: priority ? 500 : 342 })
     : rawSrc;
 
-  // Generate responsive srcSet for posters with native TMDB sizes
+  // Generate responsive srcSet for posters with native TMDB sizes (cap non-priority cards at w342 to save mobile DPR 3 bandwidth)
   const getSrcSet = (url) => {
     if (!url || typeof url !== 'string' || url.startsWith('data:') || url.startsWith('/')) {
       return undefined;
     }
     const w185 = getOptimizedImageUrl(url, { width: 185 });
     const w342 = getOptimizedImageUrl(url, { width: 342 });
+    if (!priority) {
+      return `${w185} 185w, ${w342} 342w`;
+    }
     const w500 = getOptimizedImageUrl(url, { width: 500 });
     return `${w185} 185w, ${w342} 342w, ${w500} 500w`;
   };
 
   const srcSet = getSrcSet(rawSrc);
-  const sizes = srcSet ? '(max-width: 640px) 154px, (max-width: 1024px) 200px, 342px' : undefined;
+  const sizes = srcSet ? '(max-width: 640px) 114px, (max-width: 1024px) 185px, 342px' : undefined;
 
   return (
     <img

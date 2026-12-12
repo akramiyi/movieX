@@ -474,13 +474,13 @@ const FeaturedCarousel = ({
       onTouchEnd={handleTouchEnd}
     >
       {/* 1. CINEMATIC FULL-SCREEN VIDEO & BACKDROP CONTAINER (PRIME VIDEO STYLE) */}
-      <AnimatePresence mode="sync" initial={false}>
+      <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={`hero-slide-${safeIndex}-${currentMovie.id || currentMovie.title}`}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 1.0, ease: 'easeInOut' }}
+          transition={{ duration: 0.45, ease: 'easeInOut' }}
           className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none select-none"
         >
           {/* Base Layer: High-Res Backdrop Image with Subtle Ken Burns Zoom (hidden/faded when video is playing) */}

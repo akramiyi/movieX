@@ -807,16 +807,19 @@ function App() {
 
   useEffect(() => {
     if (displayFeatured && displayFeatured.length > 0) {
-      displayFeatured.slice(0, 2).forEach((item) => {
-        const backdropUrl = item.original_backdrop || item.backdrop;
-        if (backdropUrl && !document.querySelector(`link[href="${backdropUrl}"]`)) {
-          const link = document.createElement('link');
-          link.rel = 'preload';
-          link.as = 'image';
-          link.href = backdropUrl;
-          document.head.appendChild(link);
-        }
-      });
+      const firstHero = displayFeatured[0];
+      const isSmallViewport = typeof window !== 'undefined' && window.innerWidth < 768;
+      const backdropUrl = isSmallViewport
+        ? (firstHero.backdrop_path ? `https://image.tmdb.org/t/p/w780${firstHero.backdrop_path}` : firstHero.backdrop)
+        : (firstHero.backdrop_path ? `https://image.tmdb.org/t/p/w1280${firstHero.backdrop_path}` : firstHero.backdrop);
+
+      if (backdropUrl && !document.querySelector(`link[href="${backdropUrl}"]`)) {
+        const link = document.createElement('link');
+        link.rel = 'preload';
+        link.as = 'image';
+        link.href = backdropUrl;
+        document.head.appendChild(link);
+      }
     }
   }, [displayFeatured]);
 
