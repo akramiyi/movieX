@@ -279,6 +279,8 @@ export default function TodayReleasesView({ onRequireAuth }) {
           <div className="relative">
             <Search className="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
+              id="releases-search-input"
+              name="releasesSearch"
               type="text"
               placeholder="Search release title, industry..."
               value={searchQuery}

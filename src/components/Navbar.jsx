@@ -425,6 +425,8 @@ const Navbar = ({ onSearch, searchQuery, activeTab = 'home', setActiveTab, onPro
               <Search className="w-5 h-5 md:w-6 md:h-6 stroke-[2.5]" />
             </button>
             <input 
+              id="navbar-search-input"
+              name="search"
               type="text"
               placeholder="Titles, genres"
               aria-label="Search by titles or genres"

@@ -90,7 +90,7 @@ const MovieRow = ({ title, movies, onMovieClick, isLoading, myList, onToggleMyLi
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
         >
-          {isLoading || (!hasEnteredView && !priority) ? (
+          {isLoading ? (
             Array.from({ length: 6 }).map((_, index) => (
               <SkeletonCard key={index} />
             ))

@@ -458,7 +458,10 @@ const FeaturedCarousel = ({
     (currentMovie.seasons && currentMovie.seasons.length > 0)
   );
 
-  const backdropImageUrl = heroSources.desktop || heroSources.mobile || currentMovie.backdrop || currentMovie.poster;
+  const isMobileViewport = typeof window !== 'undefined' && window.innerWidth < 768;
+  const backdropImageUrl = isMobileViewport
+    ? (heroSources.mobile || heroSources.desktop || currentMovie.backdrop || currentMovie.poster)
+    : (heroSources.desktop || heroSources.mobile || currentMovie.backdrop || currentMovie.poster);
 
   return (
     <div
